@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <!-- Meta tag viewport yang ditingkatkan untuk mencegah zoom paksa di HP dan memastikan skala 100% -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Belajar Membaca Bersama</title>
+    
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Menggunakan Font Quicksand yang ramah untuk anak-anak dan mudah dibaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Menggunakan Lucide untuk Ikon -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        danger: '#EF4444',
+                        background: '#EFF6FF'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Menghilangkan highlight biru saat tap di HP */
+        }
+        
+        /* Animasi interaktif */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .card-hover:active {
+            transform: translateY(2px) scale(0.95);
+        }
+
+        .bounce-in {
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pulse-soft {
+            animation: pulseSoft 2s infinite;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Animasi Jawaban Salah */
+        .shake-error {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: #EF4444 !important;
+            background-color: #FEE2E2 !important;
+            color: #B91C1C !important;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        /* Animasi Jawaban Benar */
+        .pop-correct {
+            animation: popCorrect 0.6s ease forwards;
+            border-color: #10B981 !important;
+            background-color: #D1FAE5 !important;
+            color: #047857 !important;
+            z-index: 10;
+        }
+
+        @keyframes popCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+            100% { transform: scale(1.05); }
+        }
+        
+        /* Utility untuk elemen persegi sempurna di semua layar */
+        .aspect-square {
+            aspect-ratio: 1 / 1;
+        }
+    </style>
+</head>
+<body class="bg-background text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Navigasi Atas -->
+    <nav class="bg-white shadow-sm p-3 sm:p-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center px-2">
+            <div class="flex items-center gap-2 sm:gap-3 cursor-pointer" onclick="navigate('home')">
+                <div class="bg-primary text-white p-1.5 sm:p-2 rounded-xl">
+                    <i data-lucide="book-open" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold text-primary tracking-tight">Mari Membaca</h1>
+            </div>
+            <button id="btn-home" onclick="navigate('home')" class="flex items-center gap-1 sm:gap-2 text-slate-500 hover:text-primary transition-colors font-bold text-sm sm:text-base">
+                <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span class="hidden sm:inline">Beranda</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Area Konten Utama -->
+    <main id="app-content" class="flex-grow w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col justify-center items-center">
+        <!-- Konten akan di-render di sini oleh JavaScript -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white p-4 sm:p-6 text-center text-slate-500 text-xs sm:text-sm mt-auto w-full">
+        <p>© 2026 Belajar Membaca Bersama. Menyesuaikan sempurna di HP, Tablet, dan Laptop Anda.</p>
+    </footer>
+
+    <!-- JavaScript Logika Aplikasi -->
+    <script>
+        // Inisialisasi Ikon Lucide
+        lucide.createIcons();
+
+        // Data Pembelajaran
+        const dataHurufVokal = [
+            { huruf: 'A', kata: 'Apel', icon: '🍎', color: 'bg-red-100 text-red-600 border-red-300' },
+            { huruf: 'I', kata: 'Ikan', icon: '🐟', color: 'bg-blue-100 text-blue-600 border-blue-300' },
+            { huruf: 'U', kata: 'Ular', icon: '🐍', color: 'bg-green-100 text-green-600 border-green-300' },
+            { huruf: 'E', kata: 'Ember', icon: '🪣', color: 'bg-yellow-100 text-yellow-600 border-yellow-300' },
+            { huruf: 'O', kata: 'Obat', icon: '💊', color: 'bg-purple-100 text-purple-600 border-purple-300' },
+        ];
+
+        const dataSukuKata = [
+            { suku: 'ba', color: 'bg-pink-100 text-pink-700 border-pink-300' },
+            { suku: 'bi', color: 'bg-indigo-100 text-indigo-700 border-indigo-300' },
+            { suku: 'bu', color: 'bg-teal-100 text-teal-700 border-teal-300' },
+            { suku: 'be', color: 'bg-orange-100 text-orange-700 border-orange-300' },
+            { suku: 'bo', color: 'bg-cyan-100 text-cyan-700 border-cyan-300' },
+        ];
+
+        // --- SISTEM SUARA (TEXT-TO-SPEECH) CERDAS ---
+        let idVoice = null;
+        
+        // Fungsi untuk mencari suara bahasa Indonesia terbaik (diutamakan perempuan Google/Sistem bawaan)
+        function loadVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                // Mencari suara bahasa Indonesia (id-ID)
+                idVoice = voices.find(v => v.lang === 'id-ID' && v.name.includes('Google')) || 
+                          voices.find(v => v.lang === 'id-ID' && v.name.includes('Female')) ||
+                          voices.find(v => v.lang === 'id-ID') || 
+                          voices.find(v => v.lang.startsWith('id'));
+            }
+        }
+
+        // Panggil pencarian suara saat load dan saat voices changed (khusus Chrome)
+        loadVoices();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Fungsi PlaySound dengan pengaturan intonasi (mode biasa vs mode tegas/kuis)
+        function playSound(text, isFirm = false) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Hentikan suara yang numpuk
+                
+                // Coba muat suara lagi jika belum ketemu
+                if (!idVoice) loadVoices();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                if (idVoice) utterance.voice = idVoice;
+
+                if (isFirm) {
+                    // Intonasi Tegas untuk Instruksi dan Benar/Salah
+                    utterance.rate = 0.9;  // Sedikit lebih cepat dari lambat
+                    utterance.pitch = 1.0; // Nada normal/tegas
+                    utterance.volume = 1.0;
+                } else {
+                    // Intonasi Lembut/Ceria untuk Belajar Biasa
+                    utterance.rate = 0.75; // Diperlambat agar mudah dieja
+                    utterance.pitch = 1.2; // Nada agak tinggi (kesan ramah anak)
+                    utterance.volume = 1.0;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.log("Browser tidak mendukung Text-to-Speech");
+            }
+        }
+
+        // --- STATE UNTUK KUIS ---
+        let targetKuis = null;
+        let sedangKuis = false;
+
+        // --- RENDERER HALAMAN ---
+        const contentArea = document.getElementById('app-content');
+
+        // 1. Halaman Beranda
+        function renderHome() {
+            sedangKuis = false;
+            contentArea.innerHTML = `
+                <div class="text-center bounce-in w-full max-w-4xl mx-auto">
+                    <div class="inline-flex justify-center items-center bg-white p-4 sm:p-6 md:p-8 rounded-full shadow-lg mb-6 sm:mb-8 pulse-soft">
+                        <i data-lucide="smile" class="w-16 h-16 sm:w-20 sm:h-20 text-accent"></i>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-800 mb-4 leading-tight px-2">
+                        Halo! Yuk Kita <br class="hidden sm:block"/> <span class="text-primary">Belajar Membaca</span>
+                    </h2>
+                    <p class="text-base sm:text-lg md:text-xl text-slate-600 mb-8 sm:mb-12 px-4">
+                        Pilih menu di bawah ini. Aplikasi ini sangat cocok untuk semua layarmu!
+                    </p>
+                    
+                    <!-- Grid responsif: 1 kolom di HP kecil, 3 kolom di layar sedang ke atas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 w-full px-4">
+                        <button onclick="navigate('vokal')" class="card-hover bg-white text-slate-800 p-6 sm:p-8 rounded-3xl flex flex-col items-center justify-center gap-3 sm:gap-4 shadow-md border-b-8 border-indigo-500 ring-2 ring-indigo-100 h-full">
+                            <div class="bg-indigo-100 p-4 rounded-full text-indigo-600"><i data-lucide="type" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+                            <span class="text-lg sm:text-xl font-bold">Mengenal Vokal</span>
+                        </button>
+                        
+                        <button onclick="navigate('sukukata')" class="card-hover bg-white text-slate-800 p-6 sm:p-8 rounded-3xl flex flex-col items-center justify-center gap-3 sm:gap-4 shadow-md border-b-8 border-emerald-500 ring-2 ring-emerald-100 h-full">
+                            <div class="bg-emerald-100 p-4 rounded-full text-emerald-600"><i data-lucide="music" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+                            <span class="text-lg sm:text-xl font-bold">Suku Kata</span>
+                        </button>
+
+                        <button onclick="navigate('kuis')" class="card-hover bg-accent text-white p-6 sm:p-8 rounded-3xl flex flex-col items-center justify-center gap-3 sm:gap-4 shadow-md border-b-8 border-amber-600 ring-2 ring-amber-200 h-full transform hover:-translate-y-2 transition-transform">
+                            <div class="bg-amber-100 bg-opacity-30 p-4 rounded-full text-white"><i data-lucide="gamepad-2" class="w-8 h-8 sm:w-10 sm:h-10"></i></div>
+                            <span class="text-lg sm:text-xl font-extrabold">Mulai Bermain</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // 2. Halaman Mengenal Huruf Vokal
+        function renderVokal() {
+            sedangKuis = false;
+            // Gunakan aspect-square agar kotak pas dan proporsional di HP maupun Tablet
+            let cardsHtml = dataHurufVokal.map(item => `
+                <button onclick="playSound('${item.huruf}. ${item.kata}')" class="card-hover aspect-square flex flex-col items-center justify-center p-4 bg-white rounded-[2rem] shadow-sm border-4 ${item.color} relative overflow-hidden group w-full">
+                    <span class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-1 sm:mb-2 group-hover:scale-110 transition-transform">${item.huruf}</span>
+                    <div class="absolute inset-0 bg-white bg-opacity-95 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <span class="text-5xl sm:text-6xl lg:text-7xl mb-1 sm:mb-2">${item.icon}</span>
+                        <span class="text-xl sm:text-2xl font-bold text-slate-700">${item.kata}</span>
+                        <div class="mt-1 sm:mt-2 bg-slate-100 rounded-full p-1.5 sm:p-2">
+                            <i data-lucide="volume-2" class="w-4 h-4 sm:w-6 sm:h-6 text-slate-500"></i>
+                        </div>
+                    </div>
+                </button>
+            `).join('');
+
+            contentArea.innerHTML = `
+                <div class="bounce-in w-full max-w-5xl mx-auto flex flex-col">
+                    <div class="flex items-center justify-between mb-6 sm:mb-10 px-2">
+                        <button onclick="navigate('home')" class="flex items-center gap-1 sm:gap-2 text-slate-600 hover:text-primary transition-colors bg-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-sm font-bold text-sm sm:text-base border border-slate-100">
+                            <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5"></i> <span class="hidden sm:inline">Kembali</span>
+                        </button>
+                        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 text-center flex-1">Huruf Vokal</h2>
+                        <div class="w-20 sm:w-24"></div> <!-- Spacer for centering -->
+                    </div>
+                    
+                    <p class="text-slate-600 text-base sm:text-lg text-center mb-6 sm:mb-8">Sentuh kartu untuk mendengar suaranya!</p>
+                    
+                    <!-- Grid responsif: 2 kolom di HP, 3 di tablet kecil, 5 di laptop -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5 md:gap-6 px-2">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            playSound("Mari mengenal huruf vokal. Sentuh kartu untuk mendengar suaranya.", true);
+        }
+
+        // 3. Halaman Suku Kata
+        function renderSukuKata() {
+            sedangKuis = false;
+            let cardsHtml = dataSukuKata.map(item => `
+                <button onclick="playSound('${item.suku}')" class="card-hover aspect-square flex items-center justify-center p-4 bg-white rounded-[2rem] shadow-sm border-4 ${item.color} w-full">
+                    <span class="text-4xl sm:text-5xl md:text-6xl font-black capitalize">${item.suku}</span>
+                </button>
+            `).join('');
+
+            contentArea.innerHTML = `
+                <div class="bounce-in w-full max-w-5xl mx-auto flex flex-col">
+                    <div class="flex items-center justify-between mb-6 sm:mb-10 px-2">
+                        <button onclick="navigate('home')" class="flex items-center gap-1 sm:gap-2 text-slate-600 hover:text-primary transition-colors bg-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-sm font-bold text-sm sm:text-base border border-slate-100">
+                            <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5"></i> <span class="hidden sm:inline">Kembali</span>
+                        </button>
+                        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 text-center flex-1">Suku Kata</h2>
+                        <div class="w-20 sm:w-24"></div> <!-- Spacer -->
+                    </div>
+                    
+                    <div class="flex flex-col items-center justify-center mb-6 sm:mb-8">
+                        <button onclick="playSound('ba, bi, bu, be, bo')" class="flex items-center gap-2 bg-blue-100 text-blue-700 font-bold px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:bg-blue-200 transition-colors shadow-sm">
+                            <i data-lucide="play-circle" class="w-5 h-5 sm:w-6 sm:h-6"></i> Dengar Semua Suku Kata
+                        </button>
+                    </div>
+                    
+                    <!-- Grid responsif -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5 md:gap-6 px-2">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            playSound("Mari membaca suku kata berawalan B.", true);
+        }
+
+        // 4. Halaman Bermain (Kuis Tebak Huruf/Suku Kata)
+        function renderKuis(isLanjut = false) {
+            sedangKuis = true;
+            
+            // Pilih tipe data acak (Vokal atau Suku Kata)
+            const isVokal = Math.random() > 0.5;
+            const sourceData = isVokal ? dataHurufVokal : dataSukuKata;
+            
+            // Pilih target yang harus dicari
+            targetKuis = sourceData[Math.floor(Math.random() * sourceData.length)];
+            const textTampil = isVokal ? targetKuis.huruf : targetKuis.suku;
+            const textSuara = isVokal ? targetKuis.huruf : targetKuis.suku;
+
+            // Buat pilihan jawaban (4 pilihan)
+            let pilihan = [...sourceData].sort(() => 0.5 - Math.random()).slice(0, 4);
+            // Pastikan targetKuis ada di pilihan
+            if (!pilihan.find(p => p === targetKuis)) {
+                pilihan[0] = targetKuis;
+                pilihan.sort(() => 0.5 - Math.random()); // acak lagi posisinya
+            }
+
+            let optionsHtml = pilihan.map((item, index) => {
+                const textItem = isVokal ? item.huruf : item.suku;
+                return `
+                    <button id="btn-opsi-${index}" onclick="cekJawaban('${textItem}', 'btn-opsi-${index}')" class="aspect-square flex items-center justify-center p-4 bg-white rounded-[2rem] shadow-sm border-4 border-slate-200 hover:border-accent hover:bg-amber-50 transition-all duration-200 w-full relative">
+                        <span class="text-5xl sm:text-6xl md:text-7xl font-black capitalize text-slate-700 pointer-events-none">${textItem}</span>
+                    </button>
+                `;
+            }).join('');
+
+            contentArea.innerHTML = `
+                <div class="bounce-in w-full max-w-3xl mx-auto flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-4 sm:mb-8 px-2">
+                        <button onclick="navigate('home')" class="flex items-center gap-1 sm:gap-2 text-slate-600 hover:text-danger transition-colors bg-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-sm font-bold text-sm sm:text-base border border-slate-100">
+                            <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5"></i> <span class="hidden sm:inline">Berhenti</span>
+                        </button>
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-accent text-center flex-1">Mode Bermain</h2>
+                        <div class="w-20 sm:w-24"></div>
+                    </div>
+                    
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-6 sm:p-8 text-center w-full mb-6 sm:mb-10 shadow-sm relative">
+                        <button onclick="ulangiSuaraKuis()" class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-primary text-white p-3 rounded-full shadow-md hover:bg-indigo-700 transition-colors">
+                            <i data-lucide="volume-2" class="w-6 h-6"></i>
+                        </button>
+                        <p class="text-lg sm:text-xl md:text-2xl text-indigo-900 font-bold mt-2">Dengarkan suaranya,<br/>dan cari mana yang benar!</p>
+                    </div>
+                    
+                    <!-- Grid pilihan: selalu 2x2 agar bagus di HP dan tablet -->
+                    <div class="grid grid-cols-2 gap-4 sm:gap-6 w-full max-w-md px-4">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+
+            // Instruksi Suara
+            if (!isLanjut) {
+                playSound(`Mari mulai permainan! Dengarkan baik-baik. Carilah kotak yang berbunyi... ${textSuara}`, true);
+            } else {
+                playSound(`Bagus! Sekarang, carilah... ${textSuara}`, true);
+            }
+        }
+
+        // Logika Pengecekan Kuis
+        function cekJawaban(jawabanDipilih, idTombol) {
+            const textTarget = targetKuis.huruf || targetKuis.suku;
+            const tombol = document.getElementById(idTombol);
+
+            if (jawabanDipilih === textTarget) {
+                // Jawaban Benar
+                tombol.classList.add('pop-correct');
+                
+                // Variasi Suara Benar
+                const pujian = ["Luar biasa!", "Pintar sekali!", "Wah, jawabanmu tepat!", "Hebat!"];
+                const p = pujian[Math.floor(Math.random() * pujian.length)];
+                playSound(`${p} Itu adalah ${textTarget}.`, true);
+                
+                // Lanjut ke soal berikutnya setelah 2 detik
+                setTimeout(() => {
+                    if(sedangKuis) renderKuis(true);
+                }, 2500);
+
+            } else {
+                // Jawaban Salah
+                tombol.classList.add('shake-error');
+                playSound(`O-ow, sayang sekali! Itu bukan ${textTarget}. Ayo coba kotak yang lain!`, true);
+                
+                // Hapus animasi error setelah selesai agar bisa diklik lagi
+                setTimeout(() => {
+                    tombol.classList.remove('shake-error');
+                }, 600);
+            }
+        }
+
+        function ulangiSuaraKuis() {
+            if (targetKuis) {
+                const textSuara = targetKuis.huruf || targetKuis.suku;
+                playSound(`Carilah... ${textSuara}`, true);
+            }
+        }
+
+        // --- ROUTER & INISIALISASI ---
+        function navigate(page) {
+            // Hentikan suara jika sedang bernavigasi
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            if (page === 'home') {
+                renderHome();
+            } else if (page === 'vokal') {
+                renderVokal();
+            } else if (page === 'sukukata') {
+                renderSukuKata();
+            } else if (page === 'kuis') {
+                renderKuis(false);
+            }
+        }
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = () => {
+            renderHome();
+        };
+
+    </script>
+</body>
+</html>
